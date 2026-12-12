@@ -15,7 +15,7 @@
 
 #include "ufedmd-common/byte_array.h"
 
-static inline int min(int a, int b)
+static inline int min_int(int a, int b)
 {
 	if (a > b)
 		return b;
