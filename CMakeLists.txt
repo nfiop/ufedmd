@@ -33,7 +33,7 @@ else()
 endif()
 
 add_dependencies(ufedmd jansson ufedm-dev)
-target_link_libraries(ufedmd PRIVATE ${JANSSON_LIBRARY} ${UFEDM_DEV_LIBRARY})
+target_link_libraries(ufedmd PRIVATE jansson ${UFEDM_DEV_LIBRARY})
 target_compile_options(ufedmd PRIVATE -Wall -Wextra -Werror)
 
 target_include_directories(ufedmd PRIVATE 
