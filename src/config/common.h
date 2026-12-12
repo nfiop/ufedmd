@@ -11,7 +11,7 @@
 
 #include "ufedmd-common/range.h"
 
-#include <jansson.h>
+#include "jansson.h"
 
 #define RELEASE_JSON_OBJECT(__json_obj)                                        \
 	do {                                                                   \

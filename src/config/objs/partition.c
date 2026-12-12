@@ -8,7 +8,7 @@
 #include "config/return_codes.h"
 #include "config/scheme.h"
 
-#include <jansson.h>
+#include "jansson.h"
 
 static void __cfg_partitions_destroy(
     struct cfg_partition_obj *partitions, size_t max_idx)
@@ -50,19 +50,19 @@ static cfg_return_code_t add_partition(
 	}
 
 	ret = create_string_param(&partition->name, name);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 
 	ret = create_string_param(&partition->pipeline, pipeline);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_name;
 	}
 
 	if (eraseblocks) {
 		ret = parse_bare_range_object(
 		    &partition->eraseblocks, eraseblocks);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto free_pipeline;
 		}
 	} else {
@@ -72,7 +72,7 @@ static cfg_return_code_t add_partition(
 
 	if (pages) {
 		ret = parse_bare_range_object(&partition->pages, pages);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto free_pipeline;
 		}
 	} else {
@@ -121,7 +121,7 @@ cfg_return_code_t cfg_partitions_parse(
 	json_array_foreach(partitions, idx, partition)
 	{
 		ret = add_partition(&section->objs[idx], partition);
-		if (!CFG_RC_CHECK_SUCCESS(ret))
+		if (CFG_RC_CHECK_FAILURE(ret))
 			goto free_objs;
 	}
 

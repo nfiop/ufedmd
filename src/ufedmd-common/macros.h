@@ -13,6 +13,7 @@
 #define MAX_NAME_LEN (256)
 
 #define UNUSED(__x) (void)__x
+#define MAYBE_UNUSED(__x) (void)__x
 
 /* This macro is inspired from the Linux kernel - it should allocate
  * a memory area and zero it afterwards.

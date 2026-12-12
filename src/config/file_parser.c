@@ -4,7 +4,6 @@
  */
 
 #include <inttypes.h>
-#include <jansson.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -15,6 +14,8 @@
 #include "config/common.h"
 #include "config/file_parser.h"
 #include "config/return_codes.h"
+
+#include "jansson.h"
 
 typedef cfg_return_code_t (*parse_func_t)(
     json_t *node, struct cfg_scheme *scheme);
@@ -86,7 +87,7 @@ static cfg_return_code_t parse_root_document(
 		}
 
 		ret = parsers[section_idx].parse(section_node, scheme);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto error;
 		}
 	}

@@ -12,7 +12,7 @@
 
 #include <string.h>
 
-#include <jansson.h>
+#include "jansson.h"
 
 static void __cfg_codecs_destroy(struct cfg_codec_obj *codecs, size_t max_idx)
 {
@@ -61,7 +61,7 @@ static cfg_return_code_t create_key_value_pair(
 	cfg_return_code_t ret;
 
 	ret = adopt_string_param(&pair->key, key);
-	if (!CFG_RC_CHECK_SUCCESS(ret))
+	if (CFG_RC_CHECK_FAILURE(ret))
 		return ret;
 
 	ret = create_scalar_param(&pair->value, value);
@@ -89,7 +89,7 @@ static cfg_return_code_t append_pair_to_dict(
 	}
 
 	ret = create_key_value_pair(&pair, key, value);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		CFG_RC_SET_OFFENDING_NODE(ret, value);
 		goto exit;
 	}
@@ -195,19 +195,19 @@ static cfg_return_code_t add_codec(struct cfg_codec_obj *codec, json_t *obj)
 	}
 
 	ret = create_string_param(&codec->name, name);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 
 	ret = create_string_param(&codec->type, type);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_name;
 	}
 
 	/* Lastly, add all codec-specific params into a dictionary */
 	if (params) {
 		ret = parse_special_params(&codec->special_params, params);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto free_type;
 		}
 	}
@@ -252,7 +252,7 @@ cfg_return_code_t cfg_codecs_parse(json_t *codecs, struct cfg_scheme *scheme)
 	json_array_foreach(codecs, idx, codec)
 	{
 		ret = add_codec(&section->objs[idx], codec);
-		if (!CFG_RC_CHECK_SUCCESS(ret))
+		if (CFG_RC_CHECK_FAILURE(ret))
 			goto free_objs;
 	}
 

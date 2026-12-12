@@ -391,7 +391,7 @@ static ufedmd_rc_t initialize_codecs(struct nand_pipeline_scheme *scheme,
 
 		ret = initialize_codec_internals(
 		    &codec, mtd_info, &cfg_cur_obj->special_params);
-		if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 			free(codec.name);
 			free(codec.type);
 			goto free_entries;
@@ -763,7 +763,7 @@ static ufedmd_rc_t add_pipeline_read_codecs(pipeline_t *pipeline,
 		 */
 		ret = add_pipeline_read_codec(pipeline,
 		    &codec_specifiers->objs[idx], found, &set->contexts[idx]);
-		if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 			goto free_array;
 		}
 	}
@@ -808,7 +808,7 @@ static ufedmd_rc_t add_pipeline_write_codecs(pipeline_t *pipeline,
 		 */
 		ret = add_pipeline_write_codec(pipeline,
 		    &codec_specifiers->objs[idx], found, &set->contexts[idx]);
-		if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 			goto free_array;
 		}
 	}
@@ -1092,7 +1092,7 @@ static ufedmd_rc_t add_pipeline_layout_parts(pipeline_t *pipeline,
 		ret =
 		    find_or_add_new_span(new_layout->spans, &part->parent_span,
 			cfg_page_layout_part->span_name.str, &new_span_added);
-		if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 			free(part->name);
 			free(part);
 			goto free_parts;
@@ -1265,7 +1265,7 @@ static ufedmd_rc_t create_pipeline_obj(pipeline_t *obj, size_t idx,
 	 */
 
 	ret = add_pipeline_layout_parts(obj, mtd_info, &cfg_obj->page_layout);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto free_name;
 	}
 
@@ -1277,7 +1277,7 @@ static ufedmd_rc_t create_pipeline_obj(pipeline_t *obj, size_t idx,
 	 */
 	ret = set_request_mappings(
 	    &cfg_obj->read_mappings, &obj->read_spans, &obj->page_layout);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto free_layout;
 	}
 
@@ -1290,20 +1290,20 @@ static ufedmd_rc_t create_pipeline_obj(pipeline_t *obj, size_t idx,
 
 		ret = set_request_mappings(cfg_obj->write_mappings,
 		    obj->write_spans, &obj->page_layout);
-		if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 			goto free_write_spans;
 		}
 	}
 
 	ret = add_pipeline_read_codecs(obj, &cfg_obj->read_codecs, codecs_map);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto free_write_spans;
 	}
 
 	if (cfg_obj->write_codecs) {
 		ret = add_pipeline_write_codecs(
 		    obj, cfg_obj->write_codecs, codecs_map);
-		if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 			goto destroy_read_codecs;
 		}
 	}
@@ -1384,7 +1384,7 @@ static ufedmd_rc_t initialize_pipelines(struct nand_pipeline_scheme *scheme,
 		cur = &scheme->demux.pipelines[idx];
 		ret = create_pipeline_obj(
 		    cur, idx, cfg_cur_obj, scheme->codecs, mtd_info);
-		if (!UFEDMD_RC_CHECK_SUCCESS(ret))
+		if (UFEDMD_RC_CHECK_FAILURE(ret))
 			goto free_entries;
 
 		/* Set a new entry to the pointer of the new object in the
@@ -1501,7 +1501,7 @@ static ufedmd_rc_t add_partitions_to_scheme_from_cfg_config(
 		ret = add_partition_details(&partition, &cfg_cur_obj->pipeline,
 		    &cfg_cur_obj->eraseblocks, &cfg_cur_obj->pages,
 		    scheme->pipelines);
-		if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 			free(partition.name);
 			goto exit;
 		}
@@ -1610,12 +1610,12 @@ static ufedmd_rc_t initialize_partitions(struct nand_pipeline_scheme *scheme,
 	 * configuration and parsing somewhat sane.
 	 */
 	ret = add_partitions_to_scheme_from_cfg_config(scheme, partitions);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto free_partitions;
 	}
 
 	ret = validate_partitions_range_limits(scheme, mtd_info);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto free_partitions;
 	}
 
@@ -1897,7 +1897,7 @@ ufedmd_rc_t initialize_nand_pipeline_scheme(struct nand_pipeline_scheme *scheme,
 	size_t pipelines_count;
 
 	ret = initialize_codecs(scheme, mtd_info, &cfg_scheme->codecs);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 
@@ -1908,19 +1908,19 @@ ufedmd_rc_t initialize_nand_pipeline_scheme(struct nand_pipeline_scheme *scheme,
 	 * the NACK pipeline is essentially a singleton.
 	 */
 	ret = fixup_pipeline0_once(mtd_info);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 
 	ret = initialize_pipelines(scheme, &cfg_scheme->pipelines, mtd_info);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto free_codecs;
 	}
 
 	pipelines_count = hashmap_count(scheme->pipelines);
 
 	ret = initialize_partitions(scheme, &cfg_scheme->partitions, mtd_info);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto free_pipelines;
 	}
 
@@ -1933,7 +1933,7 @@ ufedmd_rc_t initialize_nand_pipeline_scheme(struct nand_pipeline_scheme *scheme,
 	 * the best strategy (memory consumption vs I/O granularity).
 	 */
 	ret = initialize_pipeline_selector(scheme, mtd_info);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto free_partitions;
 	}
 

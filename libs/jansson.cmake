@@ -14,8 +14,18 @@ set(JANSSON_BUILD_SOURCE_DIR
     "${JANSSON_ROOT_DIR}/src"
 )
 
-set(JANSSON_INSTALL_DIR
-    "${JANSSON_ROOT_DIR}/install"
+
+
+# A parent project might need to define another place for Jansson 
+# install directory.
+if(NOT DEFINED JANSSON_INSTALL_DIR)
+    set(JANSSON_INSTALL_DIR
+        "${JANSSON_ROOT_DIR}/install"
+    )
+endif()
+
+set(JANSSON_INCLUDE_DIR
+    "${JANSSON_INSTALL_DIR}/include"
 )
 
 # Get the GNU target triplet from the compiler.

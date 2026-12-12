@@ -221,7 +221,7 @@ ufedmd_rc_t init_xor_codec(pipeline_codec_t *base,
 
 	ret = create_standard_codec(base, xor_deinit, config, parsers,
 	    ARRAY_SIZE(parsers), &xor_write_ops, &xor_read_ops);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 

@@ -6,8 +6,10 @@
 #ifndef __CFG_RETURN_CODES__H__
 #define __CFG_RETURN_CODES__H__
 
-#include <jansson.h>
+#include <stddef.h>
+#include <stdint.h>
 
+#include "jansson.h"
 typedef enum cfg_return_code {
 	CFG_RC_SUCCESS,
 
@@ -63,7 +65,8 @@ typedef struct {
 		__var_name.line = 0;                                           \
 	} while (0)
 
-#define CFG_RC_CHECK_SUCCESS(__var_name) __var_name.rc == CFG_RC_SUCCESS
+#define CFG_RC_CHECK_SUCCESS(__var_name) (__var_name.rc == CFG_RC_SUCCESS)
+#define CFG_RC_CHECK_FAILURE(__var_name) (__var_name.rc != CFG_RC_SUCCESS)
 
 #define CFG_RC_SET(__var_name, __rc)                                           \
 	do {                                                                   \

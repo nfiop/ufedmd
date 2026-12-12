@@ -69,6 +69,10 @@ static pipeline_t *select_pipeline(struct proxy_device_state *device,
     const struct shm_slot_hdr *hdr, struct nand_pipeline_scheme *scheme)
 {
 	pipeline_t *pipeline;
+
+	/* If NDEBUG is defined, assertions are disabled */
+	MAYBE_UNUSED(device);
+
 	VLOG(2, stderr, "%s: positition - lun:plane:block:page - %u:%u:%u:%u\n",
 	    __func__, (unsigned)hdr->pos_params.lun,
 	    (unsigned)hdr->pos_params.plane,
@@ -140,7 +144,7 @@ transform_answer_t standard_pipeline_write_process(
 
 		codec_rc = codec->write_ops->on_write(codec, &write_context);
 
-		if (!CODEC_RC_CHECK_SUCCESS(codec_rc)) {
+		if (CODEC_RC_CHECK_FAILURE(codec_rc)) {
 			VLOG(2, stderr,
 			    "%s: pipeline %s, codec %s: failed, error: %d\n",
 			    __func__, pipeline->name, codec->name,
@@ -204,7 +208,7 @@ transform_answer_t standard_pipeline_read_process(
 
 		codec_rc = codec->read_ops->on_read(codec, &read_context);
 
-		if (!CODEC_RC_CHECK_SUCCESS(codec_rc)) {
+		if (CODEC_RC_CHECK_FAILURE(codec_rc)) {
 			VLOG(2, stderr,
 			    "%s: pipeline %s, codec %s: failed, error: %d\n",
 			    __func__, pipeline->name, codec->name,

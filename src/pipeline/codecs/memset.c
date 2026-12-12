@@ -114,7 +114,7 @@ ufedmd_rc_t init_memset_codec(pipeline_codec_t *base,
 
 	ret = create_standard_codec(base, memset_deinit, config, parsers,
 	    ARRAY_SIZE(parsers), &memset_write_ops, NULL);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 

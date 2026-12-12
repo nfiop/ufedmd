@@ -10,8 +10,9 @@
 
 #include "ufedmd-common/macros.h"
 
-#include <jansson.h>
 #include <string.h>
+
+#include "jansson.h"
 
 static void destroy_layout_part(struct cfg_page_layout_part_obj *obj)
 {
@@ -124,12 +125,12 @@ static cfg_return_code_t parse_range(
 	}
 
 	ret = parse_bare_range_object(&obj->_range, range);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 
 	ret = create_string_param(&obj->span_name, span_name);
-	if (!CFG_RC_CHECK_SUCCESS(ret))
+	if (CFG_RC_CHECK_FAILURE(ret))
 		goto exit;
 
 	CFG_RC_SET_SUCCESS(ret);
@@ -166,18 +167,18 @@ static cfg_return_code_t parse_write_codec_specifier(
 		}
 
 		ret = parse_range(obj->src, src);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto free_src;
 		}
 	}
 
 	ret = parse_range(&obj->dest, dest);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto clean_src;
 	}
 
 	ret = create_string_param(&obj->codec_name, name);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_dest;
 	}
 
@@ -224,18 +225,18 @@ static cfg_return_code_t parse_read_codec_specifier(
 	} else {
 		obj->has_valid_oob_specifier = true;
 		ret = parse_range(&obj->oob, oob);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto exit;
 		}
 	}
 
 	ret = parse_range(&obj->data, data);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_oob;
 	}
 
 	ret = create_string_param(&obj->codec_name, name);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_data;
 	}
 
@@ -287,7 +288,7 @@ static cfg_return_code_t add_read_codecs(
 		}
 
 		ret = parse_read_codec_specifier(&obj->objs[idx], tmp);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto free_codec_specifiers;
 		}
 	}
@@ -338,7 +339,7 @@ static cfg_return_code_t add_write_codecs(
 		}
 
 		ret = parse_write_codec_specifier(&obj->objs[idx], tmp);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto free_codec_specifiers;
 		}
 	}
@@ -360,7 +361,7 @@ static cfg_return_code_t add_layout_part(
 	json_t *part_name, *span_name;
 
 	ret = parse_bare_range_object(&obj->_range, part);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 
@@ -373,12 +374,12 @@ static cfg_return_code_t add_layout_part(
 	}
 
 	ret = create_string_param(&obj->part_name, part_name);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 
 	ret = create_string_param(&obj->span_name, span_name);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_name;
 	}
 
@@ -428,7 +429,7 @@ static cfg_return_code_t create_page_layout(
 		}
 
 		ret = add_layout_part(&obj->parts[idx], tmp);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto free_parts;
 		}
 	}
@@ -466,12 +467,12 @@ static cfg_return_code_t add_span_mappings(
 	}
 
 	ret = create_string_param(&obj->data_span_name, data);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 
 	ret = create_string_param(&obj->oob_span_name, oob);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_data_name;
 	}
 
@@ -536,22 +537,22 @@ static cfg_return_code_t add_pipeline(
 	}
 
 	ret = create_string_param(&pipeline->name, name);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto exit;
 	}
 
 	ret = create_page_layout(&pipeline->page_layout, page_layout);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_name;
 	}
 
 	ret = add_read_codecs(&pipeline->read_codecs, __read_codecs);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_layout;
 	}
 
 	ret = add_span_mappings(&pipeline->read_mappings, __read_mappings);
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		goto free_layout;
 	}
 
@@ -563,7 +564,7 @@ static cfg_return_code_t add_pipeline(
 		}
 
 		ret = add_write_codecs(pipeline->write_codecs, __write_codecs);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto free_write_codecs;
 		}
 
@@ -575,7 +576,7 @@ static cfg_return_code_t add_pipeline(
 
 		ret = add_span_mappings(
 		    pipeline->write_mappings, __write_mappings);
-		if (!CFG_RC_CHECK_SUCCESS(ret)) {
+		if (CFG_RC_CHECK_FAILURE(ret)) {
 			goto free_write_mappings;
 		}
 	}
@@ -631,7 +632,7 @@ cfg_return_code_t cfg_pipelines_parse(
 	json_array_foreach(pipelines, idx, codec)
 	{
 		ret = add_pipeline(&section->objs[idx], codec);
-		if (!CFG_RC_CHECK_SUCCESS(ret))
+		if (CFG_RC_CHECK_FAILURE(ret))
 			goto free_objs;
 	}
 

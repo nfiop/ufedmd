@@ -142,7 +142,9 @@ static inline bool addition_u32_would_overflow(uint64_t a, uint64_t b)
  * about old compilers. For example, ARM buildroot GCC 14.3.0 complains
  * about it.
  */
-_Static_assert(sizeof(size_t) == 4 || sizeof(size_t) == 8);
+_Static_assert(
+    sizeof(size_t) == sizeof(uint32_t) || sizeof(size_t) == sizeof(uint64_t),
+    "size_t can be either uint64_t or uint32_t");
 
 static inline bool multiplication_size_t_would_overflow(size_t a, size_t b)
 {

@@ -48,7 +48,7 @@ static cfg_return_code_t parse_given_config_file(FILE *fp)
 
 	ret = parse_config_file(fp, &g_cfg_scheme);
 
-	if (!CFG_RC_CHECK_SUCCESS(ret)) {
+	if (CFG_RC_CHECK_FAILURE(ret)) {
 		fprintf(
 		    stderr, "Error: %s\n", return_code_value_to_string(ret.rc));
 		fprintf(stderr, "Failed at %s: %s, line %u\n", ret.filename,
@@ -78,7 +78,7 @@ static int create_cfg_scheme(char *config_path)
 	}
 
 	cfg_ret = parse_given_config_file(fp);
-	if (!CFG_RC_CHECK_SUCCESS(cfg_ret)) {
+	if (CFG_RC_CHECK_FAILURE(cfg_ret)) {
 		UFEDMD_RC_SET(ret, UFEDMD_RC_JSON_PARSER_FAILED);
 		goto close_file;
 	}
@@ -99,7 +99,7 @@ close_file:
 	fclose(fp);
 
 exit:
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		fprintf(stderr, "Error: file - %s, line - %d\n", ret.filename,
 		    ret.line);
 		return -EINVAL;

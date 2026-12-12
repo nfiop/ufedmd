@@ -40,7 +40,8 @@ typedef struct codec_rc {
 		__rc._errno = 0;                                               \
 	} while (0)
 
-#define CODEC_RC_CHECK_SUCCESS(__var_name) __var_name.rc == CODEC_OK
+#define CODEC_RC_CHECK_SUCCESS(__var_name) (__var_name.rc == CODEC_OK)
+#define CODEC_RC_CHECK_FAILURE(__var_name) (__var_name.rc != CODEC_OK)
 
 #define ALLOCATE_PRIVATE_DATA_OR_FAIL(_priv, _struct)                          \
 	do {                                                                   \

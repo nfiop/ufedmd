@@ -39,7 +39,7 @@ static int __thread_priv_create(void **privp)
 	 */
 	_ret = initialize_nand_pipeline_scheme(
 	    &priv->scheme, &g_device_state.mtd_info, &g_cfg_scheme);
-	if (!UFEDMD_RC_CHECK_SUCCESS(_ret)) {
+	if (UFEDMD_RC_CHECK_FAILURE(_ret)) {
 		fprintf(stderr, "Error: file - %s, line - %d\n", _ret.filename,
 		    _ret.line);
 		ret = -EINVAL;

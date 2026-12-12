@@ -6,7 +6,7 @@
 #ifndef __UFEDMD_RETURN_CODES__H__
 #define __UFEDMD_RETURN_CODES__H__
 
-#include <jansson.h>
+#include "jansson.h"
 
 // FIXME: Reduce the amount of return codes (remove unused ones, etc).
 typedef enum ufedmd_return_code {
@@ -78,7 +78,8 @@ typedef struct {
 		__var_name.line = 0;                                           \
 	} while (0)
 
-#define UFEDMD_RC_CHECK_SUCCESS(__var_name) __var_name.rc == UFEDMD_RC_SUCCESS
+#define UFEDMD_RC_CHECK_SUCCESS(__var_name) (__var_name.rc == UFEDMD_RC_SUCCESS)
+#define UFEDMD_RC_CHECK_FAILURE(__var_name) (__var_name.rc != UFEDMD_RC_SUCCESS)
 
 #define UFEDMD_RC_SET(__var_name, __rc)                                        \
 	do {                                                                   \

@@ -11,7 +11,8 @@
 #include "config/types.h"
 #include "ufedmd-common/range.h"
 #include "ufedmd_return_codes.h"
-#include <jansson.h>
+
+#include "jansson.h"
 
 json_t *get_json_string_by_key(json_t *obj, const char *key)
 {
@@ -71,7 +72,7 @@ cfg_return_code_t create_scalar_param(cfg_value_param_t *param, json_t *value)
 	case JSON_STRING:
 		ret = adopt_string_param(
 		    &param->_value.string, json_string_value(value));
-		if (!CFG_RC_CHECK_SUCCESS(ret))
+		if (CFG_RC_CHECK_FAILURE(ret))
 			goto exit;
 		param->type = CFG_VALUE_PARAM_TYPE_STRING;
 		break;

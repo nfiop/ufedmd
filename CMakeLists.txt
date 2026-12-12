@@ -36,6 +36,12 @@ add_dependencies(ufedmd jansson ufedm-dev)
 target_link_libraries(ufedmd PRIVATE ${JANSSON_LIBRARY} ${UFEDM_DEV_LIBRARY})
 target_compile_options(ufedmd PRIVATE -Wall -Wextra -Werror)
 
+target_include_directories(ufedmd PRIVATE 
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${JANSSON_INCLUDE_DIR}
+        ${UFEDM_DEV_INCLUDE_DIR})
+
 install(TARGETS ufedmd
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib

@@ -18,7 +18,7 @@ ufedmd_rc_t create_standard_codec(pipeline_codec_t *codec,
 	ufedmd_rc_t ret;
 
 	ret = parse_codec_entries(codec, config, parsers, nparsers);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret))
+	if (UFEDMD_RC_CHECK_FAILURE(ret))
 		goto exit;
 
 	codec->write_ops = write_ops;
@@ -194,7 +194,7 @@ ufedmd_rc_t parse_codec_entries(pipeline_codec_t *codec,
 
 	ret =
 	    create_handlers_array(&ordered_entries, config, parsers, nparsers);
-	if (!UFEDMD_RC_CHECK_SUCCESS(ret))
+	if (UFEDMD_RC_CHECK_FAILURE(ret))
 		goto exit;
 
 	for (entry_idx = 0; entry_idx < nparsers; entry_idx++) {
@@ -204,7 +204,7 @@ ufedmd_rc_t parse_codec_entries(pipeline_codec_t *codec,
 		}
 
 		ret = parse_value(codec, &ordered_entries[entry_idx]);
-		if (!UFEDMD_RC_CHECK_SUCCESS(ret)) {
+		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 			goto revert_entries;
 		}
 	}
