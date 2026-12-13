@@ -165,10 +165,6 @@ else
     # so we don't need to explicitly set them here.
 fi
 
-# Always copy latest files from jansson to the build directory.
-mkdir -p $BUILD_DIR/jansson/src
-rsync -r libs/jansson/ $BUILD_DIR/jansson/src/
-
 # --------------------------------------------------
 # Configure CMake
 # --------------------------------------------------

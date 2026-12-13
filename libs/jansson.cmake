@@ -2,17 +2,16 @@ cmake_minimum_required(VERSION 3.20)
 
 include(ExternalProject)
 
-set(JANSSON_SOURCE_DIR
-    "${CMAKE_CURRENT_LIST_DIR}/jansson"
-)
+# A parent project might need to define another place for Jansson 
+# source directory.
+if(NOT DEFINED UFEDMD_JANSSON_SOURCE_DIR)
+    set(UFEDMD_JANSSON_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/jansson")
+endif()
 
 set(JANSSON_ROOT_DIR
     "${CMAKE_BINARY_DIR}/jansson"
 )
 
-set(JANSSON_BUILD_SOURCE_DIR
-    "${JANSSON_ROOT_DIR}/src"
-)
 
 # A parent project might need to define another place for Jansson 
 # install directory.
@@ -25,7 +24,7 @@ set(JANSSON_INCLUDE_DIR
 )
 
 ExternalProject_Add(jansson_external
-    SOURCE_DIR ${JANSSON_BUILD_SOURCE_DIR}
+    SOURCE_DIR ${UFEDMD_JANSSON_SOURCE_DIR}
     BINARY_DIR ${CMAKE_BINARY_DIR}/jansson-build
 
     CMAKE_ARGS
