@@ -68,7 +68,7 @@ static bool nack_needs_source_span(void)
 	/* Nobody should have call this. We declare this method
 	 * for completeness.
 	 */
-	assert(false);
+	ASSERTION_NOT_REACHED();
 	return true;
 }
 
@@ -77,7 +77,7 @@ static bool nack_needs_oob_span(void)
 	/* Nobody should have call this. We declare this method
 	 * for completeness.
 	 */
-	assert(false);
+	ASSERTION_NOT_REACHED();
 	return true;
 }
 

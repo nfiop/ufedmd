@@ -6,14 +6,22 @@
 #ifndef __COMMON__MACROS_H_
 #define __COMMON__MACROS_H_
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 #define MAX_NAME_LEN (256)
 
 #define UNUSED(__x) (void)__x
 #define MAYBE_UNUSED(__x) (void)__x
+#define ASSERTION_NOT_REACHED()                                                \
+	do {                                                                   \
+		assert(false);                                                 \
+		exit(1);                                                       \
+		__builtin_unreachable();                                       \
+	} while (0)
 
 /* This macro is inspired from the Linux kernel - it should allocate
  * a memory area and zero it afterwards.

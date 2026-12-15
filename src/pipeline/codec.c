@@ -171,7 +171,7 @@ ufedmd_rc_t parse_value(
 		value.real = entry->pair->value._value.real;
 		break;
 	default:
-		assert(false);
+		ASSERTION_NOT_REACHED();
 	}
 
 	ret = entry->parser->handle(codec, (void *)&value);
