@@ -9,7 +9,7 @@
 #include "pipeline/standard_pipeline.h"
 
 /* Imported from libufedm-dev */
-#include "proxy_dev.h"
+#include "ufedm_proxy_dev.h"
 
 /* Application headers */
 #include "queues.h"

@@ -15,7 +15,7 @@
 #include "ufedmd_return_codes.h"
 
 /* Imported from libufedm-dev */
-#include "proxy_dev.h"
+#include "ufedm_proxy_dev.h"
 
 #define AUTOMATIC_NACK_PIPELINE_INDEX (0)
 

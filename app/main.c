@@ -22,7 +22,7 @@
 #include <unistd.h>
 
 /* Imported from libufedm-dev */
-#include "proxy_dev.h"
+#include "ufedm_proxy_dev.h"
 
 #include "config/common.h"
 #include "config/file_parser.h"

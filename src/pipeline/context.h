@@ -11,7 +11,7 @@
 #include <stdint.h>
 
 /* Imported from libufedm-dev */
-#include "proxy_dev.h"
+#include "ufedm_proxy_dev.h"
 
 #include "pipeline/page_layout.h"
 
