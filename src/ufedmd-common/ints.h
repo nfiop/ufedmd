@@ -13,9 +13,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "ufedmd-common/byte_array.h"
-
 static inline int min_int(int a, int b)
+{
+	if (a > b)
+		return b;
+	return a;
+}
+
+static inline int min_size_t(size_t a, size_t b)
 {
 	if (a > b)
 		return b;
@@ -84,43 +89,6 @@ static inline int convert_hex_string_to_byte_array(
 	}
 
 	return 0;
-}
-
-static inline int create_byte_array_from_hex_string(
-    const char *s, struct byte_array *to_be_array)
-{
-	int ret;
-	size_t array_size;
-
-	array_size = strlen(s);
-
-	/* Must be a length of multiplies of 2, otherwise we can't have full
-	 * bytes */
-	if ((array_size % 2) != 0) {
-		ret = -EINVAL;
-		goto exit;
-	}
-
-	to_be_array->buf = malloc(array_size / 2);
-	if (!to_be_array->buf) {
-		ret = -ENOMEM;
-		goto exit;
-	}
-
-	ret = convert_hex_string_to_byte_array(
-	    s, to_be_array->buf, array_size / 2);
-	if (ret < 0) {
-		goto free_array;
-	}
-
-	to_be_array->length = array_size / 2;
-
-	ret = 0;
-	goto exit;
-free_array:
-	free(to_be_array->buf);
-exit:
-	return ret;
 }
 
 static inline bool multiplication_u32_would_overflow(uint32_t a, uint32_t b)

@@ -12,7 +12,9 @@
 #include "config/objs/codec.h"
 #include "pipeline/codec.h"
 #include "pipeline/types.h"
+
 #include "ufedmd-common/array.h"
+#include "ufedmd-common/byte_buffer.h"
 #include "ufedmd-common/ints.h"
 #include "ufedmd_return_codes.h"
 
@@ -152,7 +154,7 @@ static ufedmd_rc_t handle_mask_entry(pipeline_codec_t *codec, void *value)
 {
 	int _ret;
 	ufedmd_rc_t ret;
-	struct byte_array mask_array;
+	struct byte_buffer mask_array;
 	struct xor_codec_priv *priv;
 
 	_ret =
