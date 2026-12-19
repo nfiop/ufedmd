@@ -32,6 +32,9 @@ static inline void safe_copy_byte_buffer(
 static inline int create_byte_buffer_from_existing_buffer(
     const byte_buffer_t *src, struct byte_buffer *newbuf)
 {
+	if (!src->buf || src->length == 0)
+		return -EFAULT;
+
 	newbuf->buf = malloc(src->length);
 	if (!newbuf->buf)
 		return -ENOMEM;
