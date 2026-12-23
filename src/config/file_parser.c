@@ -106,7 +106,43 @@ void destroy_cfg_scheme(struct cfg_scheme *scheme)
 	deinit_scheme(scheme, ARRAY_SIZE(parsers));
 }
 
-cfg_return_code_t parse_config_file(FILE *fp, struct cfg_scheme *scheme)
+cfg_return_code_t proxy_cfg_parse_config_buffer(
+    const byte_buffer_t *buffer, struct cfg_scheme *scheme)
+{
+	cfg_return_code_t ret;
+	json_error_t error;
+
+	CFG_RC_SET_SUCCESS(ret);
+
+	json_t *root = json_loadb(BYTE_BUFFER_POINTER_AS_CHAR_ARRAY(buffer),
+	    BYTE_BUFFER_LENGTH(buffer), JSON_REJECT_DUPLICATES, &error);
+
+	if (!root) {
+		fprintf(stderr,
+		    "JSON error: %s\n"
+		    "Line: %d\n"
+		    "Column: %d\n"
+		    "Position: %d\n",
+		    error.text, error.line, error.column, error.position);
+		CFG_RC_SET(ret, CFG_RC_NO_ROOT_NODE);
+		goto exit;
+	}
+
+	if (!json_is_object(root)) {
+		CFG_RC_SET(ret, CFG_RC_INVALID_OBJECT_NODE);
+		goto exit;
+	}
+
+	/* root now contains the parsed JSON */
+	ret = parse_root_document(root, scheme);
+
+	json_decref(root);
+exit:
+	return ret;
+}
+
+cfg_return_code_t proxy_cfg_parse_config_file(
+    FILE *fp, struct cfg_scheme *scheme)
 {
 	cfg_return_code_t ret;
 	json_error_t error;

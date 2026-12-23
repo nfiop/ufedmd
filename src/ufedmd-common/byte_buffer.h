@@ -22,6 +22,9 @@ struct byte_buffer {
 
 typedef struct byte_buffer byte_buffer_t;
 
+#define BYTE_BUFFER_POINTER_AS_CHAR_ARRAY(__bufp) ((char *)__bufp->buf)
+#define BYTE_BUFFER_LENGTH(__bufp) (__bufp->length)
+
 static inline void safe_copy_byte_buffer(
     const byte_buffer_t *src, byte_buffer_t *dest)
 {

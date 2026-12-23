@@ -46,7 +46,7 @@ static cfg_return_code_t parse_given_config_file(FILE *fp)
 {
 	cfg_return_code_t ret;
 
-	ret = parse_config_file(fp, &g_cfg_scheme);
+	ret = proxy_cfg_parse_config_file(fp, &g_cfg_scheme);
 
 	if (CFG_RC_CHECK_FAILURE(ret)) {
 		fprintf(
