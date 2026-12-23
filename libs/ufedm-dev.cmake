@@ -14,9 +14,11 @@ set(UFEDM_DEV_BUILD_DIR
     "${UFEDM_DEV_ROOT_DIR}/build"
 )
 
-set(UFEDM_DEV_INSTALL_DIR
-    "${UFEDM_DEV_ROOT_DIR}/install"
-)
+# A parent project might need to define another place for libufedm-dev 
+# install directory.
+if(NOT DEFINED UFEDM_DEV_INSTALL_DIR)
+    set(UFEDM_DEV_INSTALL_DIR "${UFEDM_DEV_ROOT_DIR}/install")
+endif()
 
 ExternalProject_Add(ufedm-dev
     SOURCE_DIR
