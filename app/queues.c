@@ -20,11 +20,13 @@ extern struct proxy_device_state g_device_state;
 static struct proxy_device_queue_state queues[PROXY_MAX_QUEUES_COUNT];
 static int queues_initialized_count = 0;
 
-static int __thread_priv_create(void **privp)
+static int __thread_priv_create(void **privp, void *udata)
 {
 	int ret;
 	ufedmd_rc_t _ret;
 	struct standard_pipeline_thread_priv *priv;
+
+	UNUSED(udata);
 
 	priv = zalloc_obj(priv);
 	if (!priv) {
@@ -75,7 +77,7 @@ int create_queues()
 
 	queues_initialized_count = proxy_device_initialize_queues(
 	    &g_device_state, queues, PROXY_MAX_QUEUES_COUNT, &ops,
-	    __thread_priv_create, __thread_priv_teardown);
+	    __thread_priv_create, NULL, __thread_priv_teardown);
 
 	if (queues_initialized_count < 0)
 		return queues_initialized_count;
