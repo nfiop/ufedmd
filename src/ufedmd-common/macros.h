@@ -10,6 +10,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #define MAX_NAME_LEN (256)
@@ -18,10 +19,23 @@
 #define MAYBE_UNUSED(__x) (void)__x
 #define ASSERTION_NOT_REACHED()                                                \
 	do {                                                                   \
-		assert(false);                                                 \
-		exit(1);                                                       \
+		fprintf(stdout, "[%s:%s]: line %d: assertion failed\n",        \
+		    __FILE__, __func__, __LINE__);                             \
+		abort();                                                       \
 		__builtin_unreachable();                                       \
 	} while (0)
+
+#define ASSERT(__condition)                                                    \
+	do {                                                                   \
+		if (!(__condition)) {                                            \
+			printf("[%s:%s]: line %d: assertion failed\n",         \
+			    __FILE__, __func__, __LINE__);					   \
+			abort();                                               \
+			__builtin_unreachable();                               \
+		}                                                              \
+	} while (0)
+
+#define STRING_VIEW_LENGTH_FROM_CHAR_BUFFER(__charbuf) sizeof(__charbuf) - 1
 
 /* This macro is inspired from the Linux kernel - it should allocate
  * a memory area and zero it afterwards.
