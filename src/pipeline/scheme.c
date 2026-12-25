@@ -511,6 +511,9 @@ static void destroy_pipeline_write_codec_contexts(
 
 static void pipeline_destroy(pipeline_t *pipeline)
 {
+	/* We should not free pipeline0 */
+	assert(pipeline != &pipeline0);
+
 	free(pipeline->name);
 	destroy_pipeline_read_codec_contexts(
 	    &pipeline->read_codecs, pipeline->read_codecs.count);
@@ -1210,7 +1213,8 @@ static void destroy_pipelines(
     struct nand_pipeline_scheme *scheme, size_t max_idx)
 {
 	size_t idx;
-	for (idx = 0; idx < max_idx; idx++) {
+	/* Don't free pipeline0, so start from index 1 */
+	for (idx = 1; idx < max_idx; idx++) {
 		pipeline_destroy(&scheme->demux.pipelines[idx]);
 	}
 	free(scheme->demux.pipelines);
