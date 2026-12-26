@@ -36,17 +36,16 @@ static void copy_write_data_and_oob_spans_to_raw_page_buffer(
 
 	/* The data span is never smaller than the data of a page, this is
 	 * verified during the initialization of the scheme.
-	 * The OOB span usually is smaller than the OOB area, because parts of
-	 * it (like the bad block marker) belong to other spans. Bytes that
-	 * don't fit have no place in the page layout, so ignore them.
+	 * The caller already rejected requests with more OOB bytes than what
+	 * the OOB span has.
 	 */
 	VERIFY(hdr->datalen <= pipeline->write_spans->data_span->total_len);
+	VERIFY(hdr->ooblen <= pipeline->write_spans->oob_span->total_len);
 
 	memcpy(
 	    pipeline->write_spans->data_span->buf, raw_page_buf, hdr->datalen);
 	memcpy(pipeline->write_spans->oob_span->buf, raw_page_buf + oob_offset,
-	    min_size_t(
-		hdr->ooblen, pipeline->write_spans->oob_span->total_len));
+	    hdr->ooblen);
 }
 
 /* NOTE: We don't check the length of the raw page buffer - it's already
@@ -69,8 +68,10 @@ static void copy_result_data_and_oob_spans_to_raw_page_buffer(
 	VERIFY(hdr->datalen <= oob_offset);
 	VERIFY(hdr->ooblen <= device->mtd_info.flash_oob_size);
 
-	/* See the comment in the function above about the sizes of the spans.
-	 * OOB bytes that aren't covered by the span are returned as 0.
+	/* See the comment in the function above about the size of the data span.
+	 * The OOB span usually is smaller than the OOB area, because parts of
+	 * it (like the bad block marker) belong to other spans. OOB bytes that
+	 * aren't covered by the span are returned as 0.
 	 */
 	VERIFY(hdr->datalen <= pipeline->read_spans.data_span->total_len);
 
@@ -132,6 +133,20 @@ transform_answer_t standard_pipeline_write_process(
 		    "%s: pipeline %s, has no support for write operation\n",
 		    __func__, pipeline->name);
 		context_res->positive_errno_rc = EIO;
+		return ANSWER_NACK;
+	}
+
+	/* The OOB span usually is smaller than the OOB area, because parts of
+	 * it (like the bad block marker) belong to other spans. Bytes that
+	 * don't fit have no place in the page layout, so don't pretend that
+	 * they were written.
+	 */
+	if (hdr->ooblen > pipeline->write_spans->oob_span->total_len) {
+		VLOG(1, stderr,
+		    "%s: pipeline %s, request has %u OOB bytes, but only %zu are available\n",
+		    __func__, pipeline->name, (unsigned)hdr->ooblen,
+		    pipeline->write_spans->oob_span->total_len);
+		context_res->positive_errno_rc = EINVAL;
 		return ANSWER_NACK;
 	}
 
