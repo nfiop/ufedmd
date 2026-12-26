@@ -395,15 +395,20 @@ static ufedmd_rc_t initialize_codecs(struct nand_pipeline_scheme *scheme,
 			goto free_entries;
 		}
 
+		/* hashmap_set() would replace an existing entry, so look for
+		 * it first.
+		 */
+		if (hashmap_get(scheme->codecs, &codec)) {
+			UFEDMD_RC_SET(
+			    ret, UFEDMD_RC_HASHTABLE_HAS_EXISTING_ENTRY);
+			codec_destroy(&codec);
+			goto free_entries;
+		}
+
 		hashmap_ret = (void *)hashmap_set(scheme->codecs, &codec);
 		if (!hashmap_ret && hashmap_oom(scheme->codecs)) {
 			UFEDMD_RC_SET(
 			    ret, UFEDMD_RC_HASHTABLE_MEMORY_ALLOCATION_FAILED);
-			codec_destroy(&codec);
-			goto free_entries;
-		} else if (hashmap_ret) {
-			UFEDMD_RC_SET(
-			    ret, UFEDMD_RC_HASHTABLE_HAS_EXISTING_ENTRY);
 			codec_destroy(&codec);
 			goto free_entries;
 		}
@@ -1526,16 +1531,21 @@ static ufedmd_rc_t add_partitions_to_scheme_from_cfg_config(
 			goto exit;
 		}
 
+		/* hashmap_set() would replace an existing entry, so look for
+		 * it first.
+		 */
+		if (hashmap_get(scheme->partitions, &partition)) {
+			UFEDMD_RC_SET(
+			    ret, UFEDMD_RC_HASHTABLE_HAS_EXISTING_ENTRY);
+			partition_destroy(&partition);
+			goto exit;
+		}
+
 		hashmap_ret =
 		    (void *)hashmap_set(scheme->partitions, &partition);
 		if (!hashmap_ret && hashmap_oom(scheme->partitions)) {
 			UFEDMD_RC_SET(
 			    ret, UFEDMD_RC_HASHTABLE_MEMORY_ALLOCATION_FAILED);
-			partition_destroy(&partition);
-			goto exit;
-		} else if (hashmap_ret) {
-			UFEDMD_RC_SET(
-			    ret, UFEDMD_RC_HASHTABLE_HAS_EXISTING_ENTRY);
 			partition_destroy(&partition);
 			goto exit;
 		}

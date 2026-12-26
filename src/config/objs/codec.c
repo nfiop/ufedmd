@@ -94,13 +94,16 @@ static cfg_return_code_t append_pair_to_dict(
 		goto exit;
 	}
 
+	/* hashmap_set() would replace an existing entry, so look for it first */
+	if (hashmap_get(dict->values, &pair)) {
+		CFG_RC_SET(ret, CFG_RC_ENTRY_ALREADY_PARSED);
+		CFG_RC_SET_OFFENDING_NODE(ret, value);
+		goto free_pair;
+	}
+
 	hashmap_ret = (void *)hashmap_set(dict->values, &pair);
 	if (!hashmap_ret && hashmap_oom(dict->values)) {
 		CFG_RC_SET(ret, CFG_RC_MEMORY_ALLOCATION_FAILED);
-		CFG_RC_SET_OFFENDING_NODE(ret, value);
-		goto free_pair;
-	} else if (hashmap_ret) {
-		CFG_RC_SET(ret, CFG_RC_ENTRY_ALREADY_PARSED);
 		CFG_RC_SET_OFFENDING_NODE(ret, value);
 		goto free_pair;
 	}
@@ -166,6 +169,8 @@ static cfg_return_code_t parse_special_params(
 
 		ret = append_pair_to_dict(
 		    special_params, json_string_value(key), value);
+		if (CFG_RC_CHECK_FAILURE(ret))
+			goto free_pairs;
 	}
 
 	CFG_RC_SET_SUCCESS(ret);
