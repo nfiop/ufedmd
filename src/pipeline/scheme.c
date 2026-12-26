@@ -714,7 +714,7 @@ static ufedmd_rc_t add_pipeline_write_codec(pipeline_t *pipeline,
 
 	/* Finally, check that the codec is fine with lengths */
 	if (!found->write_ops->validate_spans_size_sufficient(found,
-		context->in_dest_span_range.length, used_src_span_size)) {
+		used_src_span_size, context->in_dest_span_range.length)) {
 		UFEDMD_RC_SET(
 		    ret, UFEDMD_RC_PIPELINE_SPAN_LENGTH_BOUNDARY_INVALID);
 		goto free_scratch_buffer;

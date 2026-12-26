@@ -796,14 +796,28 @@ static bool hamming_validate_write_spans_size_sufficient(
     struct pipeline_codec *codec, size_t src_span_size, size_t dest_span_size)
 {
 	struct hamming_codec_priv *priv = codec->priv;
+
+	/* The encoder works on entire steps, so a partial one at the end would
+	 * be read from beyond the source range.
+	 */
+	if ((src_span_size % priv->step_size) != 0)
+		return false;
+
 	return verify_has_enough_oob_storage_for_hamming_ecc(
-	    dest_span_size, priv->step_size, src_span_size);
+	    src_span_size, priv->step_size, dest_span_size);
 }
 
 static bool hamming_validate_read_spans_size_sufficient(
     struct pipeline_codec *codec, size_t data_span_size, size_t oob_span_size)
 {
 	struct hamming_codec_priv *priv = codec->priv;
+
+	/* The decoder always processes all configured steps, no matter how
+	 * long the data range is.
+	 */
+	if (priv->steps > data_span_size / priv->step_size)
+		return false;
+
 	return verify_has_enough_oob_storage_for_hamming_ecc(
 	    data_span_size, priv->step_size, oob_span_size);
 }
