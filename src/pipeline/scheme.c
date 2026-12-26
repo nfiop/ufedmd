@@ -1079,7 +1079,8 @@ static ufedmd_rc_t add_pipeline_layout_parts(pipeline_t *pipeline,
 			goto free_parts;
 		}
 
-		/* An empty part has no use, and could result in an empty span */
+		/* An empty part has no use, and could result in an empty span
+		 */
 		if (cfg_page_layout_part->_range.length == 0) {
 			UFEDMD_RC_SET(ret, UFEDMD_RC_INVALID_RANGE_FORMAT);
 			goto free_parts;

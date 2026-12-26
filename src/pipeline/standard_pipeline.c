@@ -68,10 +68,10 @@ static void copy_result_data_and_oob_spans_to_raw_page_buffer(
 	VERIFY(hdr->datalen <= oob_offset);
 	VERIFY(hdr->ooblen <= device->mtd_info.flash_oob_size);
 
-	/* See the comment in the function above about the size of the data span.
-	 * The OOB span usually is smaller than the OOB area, because parts of
-	 * it (like the bad block marker) belong to other spans. OOB bytes that
-	 * aren't covered by the span are returned as 0.
+	/* See the comment in the function above about the size of the data
+	 * span. The OOB span usually is smaller than the OOB area, because
+	 * parts of it (like the bad block marker) belong to other spans. OOB
+	 * bytes that aren't covered by the span are returned as 0.
 	 */
 	VERIFY(hdr->datalen <= pipeline->read_spans.data_span->total_len);
 
@@ -143,7 +143,8 @@ transform_answer_t standard_pipeline_write_process(
 	 */
 	if (hdr->ooblen > pipeline->write_spans->oob_span->total_len) {
 		VLOG(1, stderr,
-		    "%s: pipeline %s, request has %u OOB bytes, but only %zu are available\n",
+		    "%s: pipeline %s, request has %u OOB bytes, but only %zu "
+		    "are available\n",
 		    __func__, pipeline->name, (unsigned)hdr->ooblen,
 		    pipeline->write_spans->oob_span->total_len);
 		context_res->positive_errno_rc = EINVAL;

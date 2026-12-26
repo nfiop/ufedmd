@@ -94,7 +94,8 @@ static cfg_return_code_t append_pair_to_dict(
 		goto exit;
 	}
 
-	/* hashmap_set() would replace an existing entry, so look for it first */
+	/* hashmap_set() would replace an existing entry, so look for it first
+	 */
 	if (hashmap_get(dict->values, &pair)) {
 		CFG_RC_SET(ret, CFG_RC_ENTRY_ALREADY_PARSED);
 		CFG_RC_SET_OFFENDING_NODE(ret, value);
