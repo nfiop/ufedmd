@@ -579,6 +579,7 @@ static ufedmd_rc_t add_pipeline_read_codec(pipeline_t *pipeline,
 			oob_span->total_len, &specifier->oob._range) < 0) {
 			UFEDMD_RC_SET(ret,
 			    UFEDMD_RC_PIPELINE_SPAN_LENGTH_BOUNDARY_INVALID);
+			goto free_scratch_buffer;
 		}
 
 		copy_range_object(
@@ -599,6 +600,7 @@ static ufedmd_rc_t add_pipeline_read_codec(pipeline_t *pipeline,
 		data_span->total_len, &specifier->data._range) < 0) {
 		UFEDMD_RC_SET(
 		    ret, UFEDMD_RC_PIPELINE_SPAN_LENGTH_BOUNDARY_INVALID);
+		goto free_scratch_buffer;
 	}
 
 	copy_range_object(
@@ -683,6 +685,7 @@ static ufedmd_rc_t add_pipeline_write_codec(pipeline_t *pipeline,
 			src_span->total_len, &specifier->src->_range) < 0) {
 			UFEDMD_RC_SET(ret,
 			    UFEDMD_RC_PIPELINE_SPAN_LENGTH_BOUNDARY_INVALID);
+			goto free_scratch_buffer;
 		}
 
 		copy_range_object(
@@ -703,6 +706,7 @@ static ufedmd_rc_t add_pipeline_write_codec(pipeline_t *pipeline,
 		dest_span->total_len, &specifier->dest._range) < 0) {
 		UFEDMD_RC_SET(
 		    ret, UFEDMD_RC_PIPELINE_SPAN_LENGTH_BOUNDARY_INVALID);
+		goto free_scratch_buffer;
 	}
 
 	copy_range_object(
