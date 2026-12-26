@@ -81,6 +81,9 @@ int validate_range_length_within_span(
 int calculate_real_range_length_within_span(
     size_t *lenp, size_t total_buf_length, struct range *range);
 
+void fill_pipeline_page_layout_spans(
+    struct pipeline_page_layout *page_layout, uint8_t byte_pattern);
+
 void extract_raw_page_to_pipeline_page_layout(
     struct pipeline_page_layout *page_layout, uint8_t *raw_page_buf,
     size_t buf_size);

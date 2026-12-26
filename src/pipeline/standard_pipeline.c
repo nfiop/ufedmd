@@ -120,6 +120,13 @@ transform_answer_t standard_pipeline_write_process(
 		return ANSWER_NACK;
 	}
 
+	/* The request and the codecs don't necessarily set every byte. The
+	 * buffers still have the content of the previous request (or
+	 * uninitialized memory), which should never end up on the flash.
+	 * 0xFF is the value of erased flash, so those bytes stay unprogrammed.
+	 */
+	fill_pipeline_page_layout_spans(&pipeline->page_layout, 0xFF);
+
 	copy_write_data_and_oob_spans_to_raw_page_buffer(
 	    priv->device, pipeline, raw_page_buf, hdr);
 

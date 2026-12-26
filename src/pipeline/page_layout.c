@@ -38,6 +38,20 @@ int calculate_real_range_length_within_span(
 	return 0;
 }
 
+void fill_pipeline_page_layout_spans(
+    struct pipeline_page_layout *page_layout, uint8_t byte_pattern)
+{
+	size_t idx;
+	pipeline_page_layout_part_t *part;
+
+	/* A span consists of its parts, so this covers all spans entirely */
+	for (idx = 0; idx < page_layout->parts.parts_count; idx++) {
+		part = page_layout->parts.objs[idx];
+		memset(part->parent_span->buf + part->in_span_range.start,
+		    byte_pattern, part->in_span_range.length);
+	}
+}
+
 void extract_raw_page_to_pipeline_page_layout(
     struct pipeline_page_layout *page_layout, uint8_t *raw_page_buf,
     size_t buf_size)
