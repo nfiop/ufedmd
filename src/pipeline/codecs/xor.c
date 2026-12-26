@@ -156,6 +156,12 @@ static ufedmd_rc_t handle_mask_entry(pipeline_codec_t *codec, void *value)
 	struct byte_buffer mask_array;
 	struct xor_codec_priv *priv;
 
+	/* There must be at least one byte to work with */
+	if (strlen((const char *)value) == 0) {
+		UFEDMD_RC_SET(ret, UFEDMD_RC_INVALID_CODEC_PROPERTY_VALUE);
+		goto exit;
+	}
+
 	_ret =
 	    create_byte_array_from_hex_string((const char *)value, &mask_array);
 	if (_ret < 0) {

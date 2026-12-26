@@ -224,7 +224,8 @@ void print_codecs_section(struct cfg_codecs_section *codecs)
 		dict = &cur->special_params;
 
 		printf("\tParameters:\n");
-		hashmap_scan(dict->values, print_dict_values, NULL);
+		if (dict->values)
+			hashmap_scan(dict->values, print_dict_values, NULL);
 	}
 }
 

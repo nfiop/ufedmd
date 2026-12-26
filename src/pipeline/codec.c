@@ -61,7 +61,11 @@ static ufedmd_rc_t create_handlers_array(
 		parser = &parsers[idx];
 		pair.key.str = (char *)parser->key;
 		pair.key.len = strlen(parser->key);
-		hashmap_ret = (void *)hashmap_get(config->values, &pair);
+		/* There's no hashmap if the codec has no parameters at all */
+		hashmap_ret = NULL;
+		if (config->values)
+			hashmap_ret =
+			    (void *)hashmap_get(config->values, &pair);
 		if (!hashmap_ret && parser->required) {
 			UFEDMD_RC_SET(
 			    ret, UFEDMD_RC_CODEC_HAS_MISSING_PARAMETER);
@@ -186,7 +190,7 @@ ufedmd_rc_t parse_codec_entries(pipeline_codec_t *codec,
 	size_t entry_idx;
 	struct codec_param_entry *ordered_entries;
 
-	if (hashmap_count(config->values) > nparsers) {
+	if (config->values && hashmap_count(config->values) > nparsers) {
 		UFEDMD_RC_SET(ret, UFEDMD_RC_CODEC_HAS_UNKNOWN_PARAMETERS);
 		goto exit;
 	}
