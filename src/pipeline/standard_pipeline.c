@@ -8,8 +8,8 @@
 #include "pipeline/scheme.h"
 
 #include "ufedmd-common/logging.h"
+#include "ufedmd-common/macros.h"
 
-#include <assert.h>
 #include <errno.h>
 #include <string.h>
 
@@ -30,8 +30,8 @@ static void copy_write_data_and_oob_spans_to_raw_page_buffer(
 	 * We also trust _blindly_ (therefore the assertions) the values
 	 * from the header, because they came from the kernel.
 	 */
-	assert(hdr->datalen <= oob_offset);
-	assert(hdr->ooblen <= device->mtd_info.flash_oob_size);
+	VERIFY(hdr->datalen <= oob_offset);
+	VERIFY(hdr->ooblen <= device->mtd_info.flash_oob_size);
 
 	memcpy(
 	    pipeline->write_spans->data_span->buf, raw_page_buf, hdr->datalen);
@@ -56,8 +56,8 @@ static void copy_result_data_and_oob_spans_to_raw_page_buffer(
 	 * We also trust _blindly_ (therefore the assertions) the values
 	 * from the header, because they came from the kernel.
 	 */
-	assert(hdr->datalen <= oob_offset);
-	assert(hdr->ooblen <= device->mtd_info.flash_oob_size);
+	VERIFY(hdr->datalen <= oob_offset);
+	VERIFY(hdr->ooblen <= device->mtd_info.flash_oob_size);
 
 	memset(raw_page_buf, 0, device->mtd_info.flash_page_size);
 	memcpy(raw_page_buf, pipeline->read_spans.data_span->buf, hdr->datalen);
@@ -79,8 +79,8 @@ static pipeline_t *select_pipeline(struct proxy_device_state *device,
 	    (unsigned)hdr->pos_params.eraseblock,
 	    (unsigned)hdr->pos_params.page);
 
-	assert(hdr->pos_params.eraseblock < device->mtd_info.flash_sectors_cnt);
-	assert(
+	VERIFY(hdr->pos_params.eraseblock < device->mtd_info.flash_sectors_cnt);
+	VERIFY(
 	    hdr->pos_params.page < device->mtd_info.flash_pages_per_sector_cnt);
 
 	pipeline = scheme->demux.select(
@@ -89,7 +89,7 @@ static pipeline_t *select_pipeline(struct proxy_device_state *device,
 	/* There must be a pipeline, because the default is the automatic NACK
 	 * pipeline.
 	 */
-	assert(pipeline != NULL);
+	VERIFY(pipeline != NULL);
 	VLOG(2, stderr, "%s: pipeline selected %s\n", __func__, pipeline->name);
 	return pipeline;
 }

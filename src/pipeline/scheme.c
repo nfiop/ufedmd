@@ -9,8 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <assert.h>
-
 #include "ufedmd-common/array.h"
 #include "ufedmd-common/hashmap.h"
 #include "ufedmd-common/macros.h"
@@ -476,7 +474,7 @@ static void destroy_pipeline_read_codec_contexts(
 	for (idx = 0; idx < max_idx; idx++) {
 		context = set->contexts[idx];
 		if (context->scratch_buffer) {
-			assert(context->codec->read_ops
+			VERIFY(context->codec->read_ops
 				   ->deallocate_scratch_buffer != NULL);
 			context->codec->read_ops->deallocate_scratch_buffer(
 			    context->scratch_buffer);
@@ -499,7 +497,7 @@ static void destroy_pipeline_write_codec_contexts(
 	for (idx = 0; idx < max_idx; idx++) {
 		context = set->contexts[idx];
 		if (context->scratch_buffer) {
-			assert(context->codec->write_ops
+			VERIFY(context->codec->write_ops
 				   ->deallocate_scratch_buffer != NULL);
 			context->codec->write_ops->deallocate_scratch_buffer(
 			    context->scratch_buffer);
@@ -512,7 +510,7 @@ static void destroy_pipeline_write_codec_contexts(
 static void pipeline_destroy(pipeline_t *pipeline)
 {
 	/* We should not free pipeline0 */
-	assert(pipeline != &pipeline0);
+	VERIFY(pipeline != &pipeline0);
 
 	free(pipeline->name);
 	destroy_pipeline_read_codec_contexts(
@@ -554,7 +552,7 @@ static ufedmd_rc_t add_pipeline_read_codec(pipeline_t *pipeline,
 	}
 
 	if (found->read_ops->allocate_scratch_buffer) {
-		assert(found->read_ops->deallocate_scratch_buffer != NULL);
+		VERIFY(found->read_ops->deallocate_scratch_buffer != NULL);
 		if (!found->read_ops->allocate_scratch_buffer(
 			found, &scratch_buffer)) {
 			UFEDMD_RC_SET(ret, UFEDMD_RC_MEMORY_ALLOCATION_FAILED);
@@ -658,7 +656,7 @@ static ufedmd_rc_t add_pipeline_write_codec(pipeline_t *pipeline,
 	}
 
 	if (found->write_ops->allocate_scratch_buffer) {
-		assert(found->write_ops->deallocate_scratch_buffer != NULL);
+		VERIFY(found->write_ops->deallocate_scratch_buffer != NULL);
 		if (!found->write_ops->allocate_scratch_buffer(
 			found, &scratch_buffer)) {
 			UFEDMD_RC_SET(ret, UFEDMD_RC_MEMORY_ALLOCATION_FAILED);
@@ -869,8 +867,8 @@ static bool check_span_name_valid(const char *span_name, size_t namelen)
 	const char *allowed_special_chars = "!@#$^&*()+-_";
 	bool contains_allowed_char;
 
-	assert(span_name != NULL);
-	assert(namelen != 0);
+	VERIFY(span_name != NULL);
+	VERIFY(namelen != 0);
 
 	for (ch_idx = 0; ch_idx < namelen; ch_idx++) {
 		ch = span_name[ch_idx];
@@ -912,7 +910,7 @@ static ufedmd_rc_t find_or_add_new_span(struct hashmap *spans,
 	struct pipeline_page_layout_span span;
 	memset(&span, 0, sizeof(span));
 
-	assert(spanp != NULL);
+	VERIFY(spanp != NULL);
 
 	if (span_name != NULL) {
 		namelen = strlen(span_name);
@@ -965,7 +963,7 @@ static ufedmd_rc_t find_or_add_new_span(struct hashmap *spans,
 	*new_span_added = true;
 
 	hashmap_ret = (void *)hashmap_get(spans, &span);
-	assert(hashmap_ret != NULL);
+	VERIFY(hashmap_ret != NULL);
 	*spanp = hashmap_ret;
 
 	UFEDMD_RC_SET_SUCCESS(ret);
@@ -983,7 +981,7 @@ bool span_buf_alloc_iter(const void *item, void *udata)
 	/* total_len is created from all parts of the span combined.
 	 * Also, we verify that each part is not out of the page boundaries.
 	 */
-	assert(span->total_len > 0);
+	VERIFY(span->total_len > 0);
 	span->buf = malloc(span->total_len);
 	return span->buf != NULL;
 }
@@ -1101,7 +1099,7 @@ static ufedmd_rc_t add_pipeline_layout_parts(pipeline_t *pipeline,
 			goto free_parts;
 		}
 
-		assert(part->parent_span != NULL);
+		VERIFY(part->parent_span != NULL);
 
 		if (new_span_added)
 			spans_count++;
@@ -1457,7 +1455,7 @@ static ufedmd_rc_t add_partition_details(partition_t *partition,
 	}
 
 	partition->pipeline = *pipelinep;
-	assert(partition->pipeline != NULL);
+	VERIFY(partition->pipeline != NULL);
 
 	if (addition_u64_would_overflow(
 		partition->eraseblocks.start, partition->eraseblocks.length)) {
@@ -1536,8 +1534,8 @@ bool partition_range_fix_iter(const void *item, void *udata)
 	partition_t *partition = (partition_t *)item;
 	struct proxy_mtd_info *mtd_info = udata;
 
-	assert(mtd_info->flash_sectors_cnt > 0);
-	assert(mtd_info->flash_pages_per_sector_cnt > 0);
+	VERIFY(mtd_info->flash_sectors_cnt > 0);
+	VERIFY(mtd_info->flash_pages_per_sector_cnt > 0);
 
 	if (partition->eraseblocks.length == 0 || partition->pages.length == 0)
 		return false;
@@ -1651,11 +1649,11 @@ static bool partition_get_single_instance(const void *item, void *udata)
 static inline bool is_partition_spanning_entire_mtd(
     struct proxy_mtd_info *mtd_info, partition_t *partition)
 {
-	assert(mtd_info->flash_sectors_cnt > 0);
-	assert(mtd_info->flash_pages_per_sector_cnt > 0);
-	assert(!addition_u64_would_overflow(
+	VERIFY(mtd_info->flash_sectors_cnt > 0);
+	VERIFY(mtd_info->flash_pages_per_sector_cnt > 0);
+	VERIFY(!addition_u64_would_overflow(
 	    partition->eraseblocks.start, partition->eraseblocks.length));
-	assert(!addition_u64_would_overflow(
+	VERIFY(!addition_u64_would_overflow(
 	    partition->pages.start, partition->pages.length));
 
 	bool eraseblocks_start_at_zero = partition->eraseblocks.start == 0;
@@ -1674,8 +1672,8 @@ static bool is_partition_spanning_entire_eraseblock(
 {
 	const partition_t *partition = item;
 	struct proxy_mtd_info *mtd_info = udata;
-	assert(mtd_info->flash_pages_per_sector_cnt > 0);
-	assert(!addition_u64_would_overflow(
+	VERIFY(mtd_info->flash_pages_per_sector_cnt > 0);
+	VERIFY(!addition_u64_would_overflow(
 	    partition->eraseblocks.start, partition->eraseblocks.length));
 
 	return partition->pages.start == 0 &&
@@ -1716,7 +1714,7 @@ static ufedmd_rc_t initialize_pipeline_selector_per_eraseblock(
 	ufedmd_rc_t ret;
 	struct io_demux *demux = &scheme->demux;
 
-	assert(mtd_info->flash_sectors_cnt > 0);
+	VERIFY(mtd_info->flash_sectors_cnt > 0);
 
 	demux->arr =
 	    calloc(mtd_info->flash_sectors_cnt, sizeof(pipeline_index_t));
@@ -1794,8 +1792,8 @@ static ufedmd_rc_t initialize_pipeline_selector_per_page(
 	ufedmd_rc_t ret;
 	struct io_demux *demux = &scheme->demux;
 
-	assert(mtd_info->flash_sectors_cnt > 0);
-	assert(mtd_info->flash_pages_per_sector_cnt > 0);
+	VERIFY(mtd_info->flash_sectors_cnt > 0);
+	VERIFY(mtd_info->flash_pages_per_sector_cnt > 0);
 
 	demux->flash_pages_per_sector_stride =
 	    mtd_info->flash_pages_per_sector_cnt;
@@ -1845,7 +1843,7 @@ static ufedmd_rc_t initialize_pipeline_selector(
 	partition_t *partition;
 
 	/* This can't be unless there's a serious bug... */
-	assert(hashmap_count(scheme->partitions) != 0);
+	VERIFY(hashmap_count(scheme->partitions) != 0);
 
 	/* Optimization path - if there's only one pipeline that lies on the
 	 * entire MTD, either because of a single partition object that
@@ -1856,7 +1854,7 @@ static ufedmd_rc_t initialize_pipeline_selector(
 	if (hashmap_count(scheme->partitions) == 1) {
 		hashmap_scan(scheme->partitions, partition_get_single_instance,
 		    &partition);
-		assert(partition != NULL);
+		VERIFY(partition != NULL);
 		if (is_partition_spanning_entire_mtd(mtd_info, partition)) {
 			scheme->demux._single_pipeline = partition->pipeline;
 			scheme->demux.select = single_pipeline_select;

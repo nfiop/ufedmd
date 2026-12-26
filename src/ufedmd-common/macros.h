@@ -6,7 +6,6 @@
 #ifndef __COMMON__MACROS_H_
 #define __COMMON__MACROS_H_
 
-#include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

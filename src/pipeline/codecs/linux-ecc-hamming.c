@@ -36,11 +36,10 @@
 #include "pipeline/types.h"
 #include "ufedmd-common/array.h"
 #include "ufedmd-common/ints.h"
+#include "ufedmd-common/macros.h"
 #include "ufedmd_return_codes.h"
 
 #include "ufedmd-common/logging.h"
-
-#include <assert.h>
 
 /*
  * invparity is a 256 byte table that contains the odd parity
@@ -934,7 +933,7 @@ static struct codec_entry_parser parsers[] = {
 static bool validate_mtd_page_size_against_ecc_steps(
     struct proxy_mtd_info *mtd_info, struct hamming_codec_priv *params)
 {
-	assert(!(multiplication_size_t_would_overflow(params->steps, 3)));
+	VERIFY(!(multiplication_size_t_would_overflow(params->steps, 3)));
 
 	/* IMPORTANT: This is a best effort check against completely bogus
 	 * configuration NAND scheme. Actual strong validation is taken place

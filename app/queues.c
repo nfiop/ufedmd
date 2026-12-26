@@ -3,13 +3,14 @@
  * Copyright (c) 2026 Liav A
  */
 
-#include <assert.h>
 #include <errno.h>
 
 #include "pipeline/standard_pipeline.h"
 
 /* Imported from libufedm-dev */
 #include "ufedm_proxy_dev.h"
+
+#include "ufedmd-common/macros.h"
 
 /* Application headers */
 #include "queues.h"
@@ -67,7 +68,7 @@ int create_queues()
 	/* This function should be called once.
 	 * This is not the best guard though, but should be sufficient.
 	 */
-	assert(queues_initialized_count == 0);
+	VERIFY(queues_initialized_count == 0);
 
 	struct proxy_queue_func_ops ops = {
 	    .fatal_stop = NULL,

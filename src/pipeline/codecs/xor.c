@@ -21,8 +21,6 @@
 #include "ufedmd-common/logging.h"
 #include "ufedmd-common/macros.h"
 
-#include <assert.h>
-
 struct xor_codec_priv {
 	uint8_t *byte_mask_buf;
 	size_t byte_mask_buf_size;

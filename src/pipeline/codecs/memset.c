@@ -19,8 +19,6 @@
 #include "ufedmd-common/logging.h"
 #include "ufedmd-common/macros.h"
 
-#include <assert.h>
-
 struct memset_codec_priv {
 	uint8_t byte_pattern;
 };

@@ -3,7 +3,6 @@
  * Copyright (c) 2026 Liav A
  */
 
-#include <assert.h>
 #include <string.h>
 
 #include "pipeline/codec.h"

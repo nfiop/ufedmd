@@ -7,7 +7,6 @@
 
 #include "pipeline/page_layout.h"
 
-#include <assert.h>
 #include <errno.h>
 #include <string.h>
 
@@ -57,7 +56,7 @@ void extract_raw_page_to_pipeline_page_layout(
 	for (idx = 0; idx < page_layout->parts.parts_count; idx++) {
 		part = page_layout->parts.objs[idx];
 		span = part->parent_span;
-		assert(
+		VERIFY(
 		    part->in_span_range.length == part->in_page_range.length);
 		memcpy(span->buf + part->in_span_range.start,
 		    raw_page_buf + part->in_page_range.start,
@@ -84,7 +83,7 @@ void compose_raw_page_from_pipeline_page_layout(
 	for (idx = 0; idx < page_layout->parts.parts_count; idx++) {
 		part = page_layout->parts.objs[idx];
 		span = part->parent_span;
-		assert(
+		VERIFY(
 		    part->in_span_range.length == part->in_page_range.length);
 		memcpy(raw_page_buf + part->in_page_range.start,
 		    span->buf + part->in_span_range.start,
