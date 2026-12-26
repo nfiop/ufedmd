@@ -7,6 +7,7 @@
 #include "pipeline/page_layout.h"
 #include "pipeline/scheme.h"
 
+#include "ufedmd-common/ints.h"
 #include "ufedmd-common/logging.h"
 #include "ufedmd-common/macros.h"
 
@@ -33,10 +34,19 @@ static void copy_write_data_and_oob_spans_to_raw_page_buffer(
 	VERIFY(hdr->datalen <= oob_offset);
 	VERIFY(hdr->ooblen <= device->mtd_info.flash_oob_size);
 
+	/* The data span is never smaller than the data of a page, this is
+	 * verified during the initialization of the scheme.
+	 * The OOB span usually is smaller than the OOB area, because parts of
+	 * it (like the bad block marker) belong to other spans. Bytes that
+	 * don't fit have no place in the page layout, so ignore them.
+	 */
+	VERIFY(hdr->datalen <= pipeline->write_spans->data_span->total_len);
+
 	memcpy(
 	    pipeline->write_spans->data_span->buf, raw_page_buf, hdr->datalen);
 	memcpy(pipeline->write_spans->oob_span->buf, raw_page_buf + oob_offset,
-	    hdr->ooblen);
+	    min_size_t(
+		hdr->ooblen, pipeline->write_spans->oob_span->total_len));
 }
 
 /* NOTE: We don't check the length of the raw page buffer - it's already
@@ -59,10 +69,15 @@ static void copy_result_data_and_oob_spans_to_raw_page_buffer(
 	VERIFY(hdr->datalen <= oob_offset);
 	VERIFY(hdr->ooblen <= device->mtd_info.flash_oob_size);
 
+	/* See the comment in the function above about the sizes of the spans.
+	 * OOB bytes that aren't covered by the span are returned as 0.
+	 */
+	VERIFY(hdr->datalen <= pipeline->read_spans.data_span->total_len);
+
 	memset(raw_page_buf, 0, device->mtd_info.flash_page_size);
 	memcpy(raw_page_buf, pipeline->read_spans.data_span->buf, hdr->datalen);
 	memcpy(raw_page_buf + oob_offset, pipeline->read_spans.oob_span->buf,
-	    hdr->ooblen);
+	    min_size_t(hdr->ooblen, pipeline->read_spans.oob_span->total_len));
 }
 
 static pipeline_t *select_pipeline(struct proxy_device_state *device,

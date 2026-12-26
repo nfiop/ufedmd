@@ -1229,7 +1229,8 @@ static void destroy_pipelines(
 }
 
 static ufedmd_rc_t set_request_mappings(struct cfg_request_span_mappings *obj,
-    struct span_mappings *mappings, struct pipeline_page_layout *layout)
+    struct span_mappings *mappings, struct pipeline_page_layout *layout,
+    struct proxy_mtd_info *mtd_info)
 {
 	ufedmd_rc_t ret;
 	void *hashmap_ret;
@@ -1243,6 +1244,14 @@ static ufedmd_rc_t set_request_mappings(struct cfg_request_span_mappings *obj,
 	}
 
 	mappings->data_span = hashmap_ret;
+
+	/* A request can always ask for the entire data of a page */
+	if (mappings->data_span->total_len <
+	    (size_t)(mtd_info->flash_page_size - mtd_info->flash_oob_size)) {
+		UFEDMD_RC_SET(
+		    ret, UFEDMD_RC_PIPELINE_SPAN_LENGTH_BOUNDARY_INVALID);
+		goto exit;
+	}
 
 	span.name = (char *)obj->oob_span_name.str;
 	hashmap_ret = (void *)hashmap_get(layout->spans, &span);
@@ -1287,8 +1296,8 @@ static ufedmd_rc_t create_pipeline_obj(pipeline_t *obj, size_t idx,
 	 * Similarly, for a read request, the mapped data and OOB spans
 	 * are copied to the data and OOB buffers from the MTD read request.
 	 */
-	ret = set_request_mappings(
-	    &cfg_obj->read_mappings, &obj->read_spans, &obj->page_layout);
+	ret = set_request_mappings(&cfg_obj->read_mappings, &obj->read_spans,
+	    &obj->page_layout, mtd_info);
 	if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 		goto free_layout;
 	}
@@ -1301,7 +1310,7 @@ static ufedmd_rc_t create_pipeline_obj(pipeline_t *obj, size_t idx,
 		}
 
 		ret = set_request_mappings(cfg_obj->write_mappings,
-		    obj->write_spans, &obj->page_layout);
+		    obj->write_spans, &obj->page_layout, mtd_info);
 		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
 			goto free_write_spans;
 		}
