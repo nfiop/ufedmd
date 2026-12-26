@@ -116,7 +116,7 @@ transform_answer_t standard_pipeline_write_process(
 		VLOG(2, stderr,
 		    "%s: pipeline %s, has no support for write operation\n",
 		    __func__, pipeline->name);
-		context_res->errno_rc = EIO;
+		context_res->positive_errno_rc = EIO;
 		return ANSWER_NACK;
 	}
 
@@ -148,8 +148,9 @@ transform_answer_t standard_pipeline_write_process(
 			VLOG(2, stderr,
 			    "%s: pipeline %s, codec %s: failed, error: %d\n",
 			    __func__, pipeline->name, codec->name,
-			    codec_rc._errno);
-			context_res->errno_rc = codec_rc._errno;
+			    -codec_rc.positive_errno);
+			context_res->positive_errno_rc =
+			    codec_rc.positive_errno;
 			return ANSWER_NACK;
 		}
 	}
@@ -163,7 +164,7 @@ transform_answer_t standard_pipeline_write_process(
 	context_res->oob_retlen = priv->device->mtd_info.flash_oob_size;
 	VLOG(2, stderr, "%s: returned data length - %zu, oob length - %zu\n",
 	    __func__, context_res->data_retlen, context_res->oob_retlen);
-	context_res->errno_rc = 0;
+	context_res->positive_errno_rc = 0;
 	return ANSWER_ACK;
 }
 
@@ -212,8 +213,9 @@ transform_answer_t standard_pipeline_read_process(
 			VLOG(2, stderr,
 			    "%s: pipeline %s, codec %s: failed, error: %d\n",
 			    __func__, pipeline->name, codec->name,
-			    codec_rc._errno);
-			context_res->errno_rc = codec_rc._errno;
+			    -codec_rc.positive_errno);
+			context_res->positive_errno_rc =
+			    codec_rc.positive_errno;
 			return ANSWER_NACK;
 		}
 	}
@@ -225,6 +227,6 @@ transform_answer_t standard_pipeline_read_process(
 	    __func__, hdr->datalen, hdr->ooblen);
 	context_res->data_retlen = hdr->datalen;
 	context_res->oob_retlen = hdr->ooblen;
-	context_res->errno_rc = 0;
+	context_res->positive_errno_rc = 0;
 	return ANSWER_ACK;
 }

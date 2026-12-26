@@ -19,25 +19,25 @@
 
 typedef struct codec_rc {
 	codec_rc_enum_t rc;
-	int _errno;
+	int positive_errno;
 } codec_transform_rc_t;
 
 #define CODEC_ANSWER_NACK_WITH_RC(__rc, __val)                                 \
 	do {                                                                   \
 		__rc.rc = __val;                                               \
-		__rc._errno = -1;                                              \
+		__rc.positive_errno = EINVAL;                                  \
 	} while (0)
 
-#define CODEC_ANSWER_NACK_WITH_GENERIC_RC(__rc, __val)                         \
+#define CODEC_ANSWER_NACK_WITH_GENERIC_POSITIVE_RC(__rc, __val)                \
 	do {                                                                   \
 		__rc.rc = CODEC_SPECIAL_ERRNO_SPECIFIED;                       \
-		__rc._errno = __val;                                           \
+		__rc.positive_errno = __val;                                   \
 	} while (0)
 
 #define CODEC_ANSWER_ACK(__rc)                                                 \
 	do {                                                                   \
 		__rc.rc = CODEC_OK;                                            \
-		__rc._errno = 0;                                               \
+		__rc.positive_errno = 0;                                       \
 	} while (0)
 
 #define CODEC_RC_CHECK_SUCCESS(__var_name) (__var_name.rc == CODEC_OK)
