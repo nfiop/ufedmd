@@ -71,6 +71,7 @@ static codec_transform_rc_t xor_read(
 	byte_mask_idx = 0;
 	for (byte_idx = 0; byte_idx < context->datalen; byte_idx++) {
 		bytebuf[byte_idx] ^= byte_mask_buf[byte_mask_idx];
+		++byte_mask_idx;
 		/* Roll back to the first byte in the mask if needed */
 		if (byte_mask_idx == priv->byte_mask_buf_size)
 			byte_mask_idx = 0;

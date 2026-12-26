@@ -39,17 +39,17 @@ static inline bool multiplication_u64_would_overflow(uint64_t a, uint64_t b)
 
 static inline bool convert_hex_char_nibble_to_number(char ch, uint8_t *val)
 {
-	if ((uint8_t)ch > (uint8_t)'A' || (uint8_t)ch <= (uint8_t)'F') {
-		*val = (uint8_t)ch - (uint8_t)'A';
+	if ((uint8_t)ch >= (uint8_t)'A' && (uint8_t)ch <= (uint8_t)'F') {
+		*val = (uint8_t)ch - (uint8_t)'A' + 10;
 		return true;
 	}
 
-	if ((uint8_t)ch > (uint8_t)'a' || (uint8_t)ch <= (uint8_t)'f') {
-		*val = (uint8_t)ch - (uint8_t)'a';
+	if ((uint8_t)ch >= (uint8_t)'a' && (uint8_t)ch <= (uint8_t)'f') {
+		*val = (uint8_t)ch - (uint8_t)'a' + 10;
 		return true;
 	}
 
-	if ((uint8_t)ch > (uint8_t)'0' || (uint8_t)ch <= (uint8_t)'9') {
+	if ((uint8_t)ch >= (uint8_t)'0' && (uint8_t)ch <= (uint8_t)'9') {
 		*val = (uint8_t)ch - (uint8_t)'0';
 		return true;
 	}
@@ -64,7 +64,7 @@ static inline int convert_hex_string_to_byte_array(
 	size_t ch_idx;
 	size_t buf_idx;
 	uint8_t nibble;
-	uint8_t tmp;
+	uint8_t tmp = 0;
 
 	string_len = strlen(s);
 	if ((string_len % 2) != 0)
@@ -78,9 +78,9 @@ static inline int convert_hex_string_to_byte_array(
 		if (!convert_hex_char_nibble_to_number(s[ch_idx], &nibble))
 			return -ERANGE;
 
-		if ((buf_idx % 2) == 0) {
-			tmp = 0;
-			tmp |= ((nibble & 0xf) << 4);
+		/* The first character of each pair is the high nibble */
+		if ((ch_idx % 2) == 0) {
+			tmp = (nibble & 0xf) << 4;
 		} else {
 			tmp |= (nibble & 0xf);
 			buf[buf_idx] = tmp;
