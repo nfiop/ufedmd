@@ -25,7 +25,7 @@
 		__builtin_unreachable();                                       \
 	} while (0)
 
-#define ASSERT(__condition)                                                    \
+#define VERIFY(__condition)                                                    \
 	do {                                                                   \
 		if (!(__condition)) {                                            \
 			printf("[%s:%s]: line %d: assertion failed\n",         \
