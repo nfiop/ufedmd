@@ -19,10 +19,9 @@ json_t *get_json_string_by_key(json_t *obj, const char *key)
 	json_t *tmp = json_object_get(obj, key);
 	if (!tmp)
 		return NULL;
-	if (!json_is_string(tmp)) {
-		json_decref(tmp);
+	/* This is a borrowed reference, so it must not be released here */
+	if (!json_is_string(tmp))
 		return NULL;
-	}
 	return tmp;
 }
 
