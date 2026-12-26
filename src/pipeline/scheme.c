@@ -1458,15 +1458,14 @@ static ufedmd_rc_t add_partition_details(partition_t *partition,
 	VERIFY(partition->pipeline != NULL);
 
 	if (addition_u64_would_overflow(
-		partition->eraseblocks.start, partition->eraseblocks.length)) {
+		eraseblocks->start, eraseblocks->length)) {
 		UFEDMD_RC_SET(ret, UFEDMD_RC_ADDITION_WOULD_OVERFLOW);
 		goto exit;
 	}
 	partition->eraseblocks.start = eraseblocks->start;
 	partition->eraseblocks.length = eraseblocks->length;
 
-	if (addition_u64_would_overflow(
-		partition->pages.start, partition->pages.length)) {
+	if (addition_u64_would_overflow(pages->start, pages->length)) {
 		UFEDMD_RC_SET(ret, UFEDMD_RC_ADDITION_WOULD_OVERFLOW);
 		goto exit;
 	}
@@ -1547,8 +1546,8 @@ bool partition_range_fix_iter(const void *item, void *udata)
 		partition->pages.length = mtd_info->flash_pages_per_sector_cnt -
 					  partition->pages.start;
 
-	if (partition->eraseblocks.start + partition->pages.length >
-	    mtd_info->flash_sectors_cnt)
+	if (partition->pages.start + partition->pages.length >
+	    mtd_info->flash_pages_per_sector_cnt)
 		return false;
 
 	if (partition->eraseblocks.start + partition->eraseblocks.length >
