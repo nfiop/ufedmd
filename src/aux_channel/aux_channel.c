@@ -113,9 +113,17 @@ int aux_channel_add_proxy(struct aux_channel *channel, int proxy_fd)
 		goto free_proxy;
 	}
 
-	ret = load_bad_blocks_from_backing_mtd(proxy, info.backing_mtd_index);
-	if (ret < 0)
-		goto free_bad_blocks;
+	if (info.backing_mtd_index != ((u32)-1)) {
+		ret = load_bad_blocks_from_backing_mtd(
+		    proxy, info.backing_mtd_index);
+		if (ret < 0)
+			goto free_bad_blocks;
+	} else {
+		VLOG(1, stderr,
+		    "aux: proxy %u: is virtual device, bad block table is "
+		    "user-determined\n",
+		    proxy->proxy_index);
+	}
 
 	pthread_mutex_lock(&channel->lock);
 	if (find_proxy_locked(channel, proxy->proxy_index)) {
