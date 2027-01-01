@@ -154,7 +154,7 @@ static void answer_event(struct aux_channel *channel,
 		goto exit;
 	}
 
-	block = event->arg / proxy->eraseblock_size;
+	block = event->arg;
 	if (block >= proxy->eraseblocks_count) {
 		reply->positive_errno = EINVAL;
 		goto exit;
