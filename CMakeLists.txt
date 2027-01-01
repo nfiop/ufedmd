@@ -26,6 +26,11 @@ set(BASE_SOURCES src/ufedmd-common/hashmap.c
             src/pipeline/codecs/memset.c
             src/pipeline/codecs/xor.c)
 
+# The auxiliary channel is a feature of the ufedm kernel module
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    list(APPEND BASE_SOURCES src/aux_channel/aux_channel.c)
+endif()
+
 if(BUILD_STANDALONE)
     include(app.cmake)
 else()

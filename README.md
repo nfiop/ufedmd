@@ -36,10 +36,23 @@ Roughly speaking - you need to invoke two commands for starting the
 program -
 
 ```sh
-insmod ufedm.ko mtds=... # Insert kernel module, attaching to specific MTDs
+insmod ufedm.ko # Insert kernel module, then attach it to an MTD
 
 $BUILD_PATH/ufedmd /dev/ufedm_proxyX JSON_CONFIG_FILE # Replace X with number
 ```
+
+## Bad blocks
+
+`ufedmd` answers bad block requests of the upper MTD, by using the auxiliary
+channel of the `ufedm` kernel module. It loads the bad blocks which are marked
+on the backing MTD when it starts, and adds blocks that are being marked as bad
+on the upper MTD later on.
+
+The table is kept in memory only, so blocks that were marked on the upper MTD
+are forgotten when `ufedmd` exits.
+
+Only one program can use the auxiliary channel at a time. If it's already in
+use, `ufedmd` prints a warning and handles only page I/O.
 
 ## License
 

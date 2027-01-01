@@ -24,6 +24,7 @@
 /* Imported from libufedm-dev */
 #include "ufedm_proxy_dev.h"
 
+#include "aux_channel/aux_channel.h"
 #include "config/common.h"
 #include "config/file_parser.h"
 #include "pipeline/scheme.h"
@@ -65,6 +66,38 @@ static void sigint_handler(int sig)
 {
 	(void)sig;
 	atomic_store(&stop, true);
+}
+
+/* Page I/O works without the auxiliary channel, so a failure here is not fatal.
+ * For example, older versions of the kernel module don't have it, or another
+ * instance might already use it.
+ */
+static bool start_aux_channel(struct aux_channel *channel)
+{
+	int ret;
+
+	ret = aux_channel_open(channel);
+	if (ret < 0)
+		goto exit;
+
+	ret = aux_channel_add_proxy(channel, g_device_state.fd);
+	if (ret < 0)
+		goto close_channel;
+
+	ret = aux_channel_start(channel);
+	if (ret < 0)
+		goto close_channel;
+
+	return true;
+
+close_channel:
+	aux_channel_close(channel);
+exit:
+	fprintf(stderr,
+	    "Warning: can't answer bad block requests, failed to start the "
+	    "auxiliary channel: %s\n",
+	    strerror(-ret));
+	return false;
 }
 
 static int create_cfg_scheme(char *config_path)
@@ -110,7 +143,9 @@ exit:
 int main(int argc, char **argv)
 {
 	int ret;
+	bool has_aux_channel;
 	struct timespec ts;
+	struct aux_channel aux_channel;
 
 	struct sigaction sa = {
 	    .sa_handler = sigint_handler,
@@ -147,11 +182,16 @@ int main(int argc, char **argv)
 	if (ret < 0)
 		goto destroy_configuration_scheme;
 
+	has_aux_channel = start_aux_channel(&aux_channel);
+
 	ts.tv_sec = 0;
 	ts.tv_nsec = 100 * 1000 * 1000; // 100 ms
 	while (!atomic_load(&stop)) {
 		nanosleep(&ts, NULL);
 	}
+
+	if (has_aux_channel)
+		aux_channel_close(&aux_channel);
 
 	destroy_queues();
 
