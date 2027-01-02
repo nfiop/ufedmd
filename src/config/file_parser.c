@@ -130,6 +130,7 @@ cfg_return_code_t proxy_cfg_parse_config_buffer(
 
 	if (!json_is_object(root)) {
 		CFG_RC_SET(ret, CFG_RC_INVALID_OBJECT_NODE);
+		json_decref(root);
 		goto exit;
 	}
 
@@ -164,6 +165,7 @@ cfg_return_code_t proxy_cfg_parse_config_file(
 
 	if (!json_is_object(root)) {
 		CFG_RC_SET(ret, CFG_RC_INVALID_OBJECT_NODE);
+		json_decref(root);
 		goto exit;
 	}
 
