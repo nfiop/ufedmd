@@ -45,6 +45,7 @@ static int __thread_priv_create(void **privp, void *udata)
 	if (UFEDMD_RC_CHECK_FAILURE(_ret)) {
 		fprintf(stderr, "Error: file - %s, line - %d\n", _ret.filename,
 		    _ret.line);
+		free(priv);
 		ret = -EINVAL;
 		goto exit;
 	}
