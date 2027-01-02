@@ -559,14 +559,14 @@ static cfg_return_code_t add_pipeline(
 
 	ret = add_span_mappings(&pipeline->read_mappings, __read_mappings);
 	if (CFG_RC_CHECK_FAILURE(ret)) {
-		goto free_layout;
+		goto destroy_read_codecs;
 	}
 
 	if (__write_codecs && __write_mappings) {
 		pipeline->write_codecs = zalloc_obj(pipeline->write_codecs);
 		if (!pipeline->write_codecs) {
 			CFG_RC_SET(ret, CFG_RC_MEMORY_ALLOCATION_FAILED);
-			goto destroy_read_codecs;
+			goto free_read_mappings;
 		}
 
 		ret = add_write_codecs(pipeline->write_codecs, __write_codecs);
@@ -597,6 +597,9 @@ destroy_write_codecs:
 	    pipeline->write_codecs, pipeline->write_codecs->objs_count);
 free_write_codecs:
 	free(pipeline->write_codecs);
+free_read_mappings:
+	destroy_string_param(&pipeline->read_mappings.data_span_name);
+	destroy_string_param(&pipeline->read_mappings.oob_span_name);
 destroy_read_codecs:
 	destroy_read_codec_specifiers(
 	    &pipeline->read_codecs, pipeline->read_codecs.objs_count);
