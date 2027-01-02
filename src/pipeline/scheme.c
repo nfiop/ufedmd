@@ -1241,6 +1241,8 @@ static ufedmd_rc_t add_pipeline_layout_parts(pipeline_t *pipeline,
 
 free_span_initializers:
 	free(span_initializers);
+	/* All of the parts exist by now, so release all of them */
+	part_idx = cfg_page_layout->parts_count;
 free_parts:
 	hashmap_free(new_layout->spans);
 	destroy_layout_parts(new_layout, part_idx);
