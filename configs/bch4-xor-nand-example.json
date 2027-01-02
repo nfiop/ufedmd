@@ -5,7 +5,7 @@
 			"type": "xor",
 			"params": [
 				{
-					"key": "mask",
+					"key": "byte_pattern",
 					"value": "00b425ab9768c574f098"
 				},
 				{
