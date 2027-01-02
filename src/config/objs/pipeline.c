@@ -27,6 +27,7 @@ static void destroy_page_layout(struct cfg_pipeline_obj *pipeline)
 	    part_idx++) {
 		destroy_layout_part(&pipeline->page_layout.parts[part_idx]);
 	}
+	free(pipeline->page_layout.parts);
 }
 
 static void destroy_write_codec_specifier(
@@ -59,6 +60,7 @@ static void destroy_write_codec_specifiers(
 	for (idx = 0; idx < max_idx; idx++) {
 		destroy_write_codec_specifier(&obj->objs[idx]);
 	}
+	free(obj->objs);
 }
 
 static void destroy_read_codec_specifiers(
@@ -68,6 +70,7 @@ static void destroy_read_codec_specifiers(
 	for (idx = 0; idx < max_idx; idx++) {
 		destroy_read_codec_specifier(&obj->objs[idx]);
 	}
+	free(obj->objs);
 }
 
 static void __cfg_pipelines_destroy(
@@ -79,9 +82,11 @@ static void __cfg_pipelines_destroy(
 		cur = &pipelines[idx];
 		destroy_string_param(&cur->name);
 
-		if (cur->write_codecs)
+		if (cur->write_codecs) {
 			destroy_write_codec_specifiers(
 			    cur->write_codecs, cur->write_codecs->objs_count);
+			free(cur->write_codecs);
+		}
 
 		destroy_read_codec_specifiers(
 		    &cur->read_codecs, cur->read_codecs.objs_count);
@@ -91,6 +96,7 @@ static void __cfg_pipelines_destroy(
 			    &cur->write_mappings->data_span_name);
 			destroy_string_param(
 			    &cur->write_mappings->oob_span_name);
+			free(cur->write_mappings);
 		}
 
 		destroy_string_param(&cur->read_mappings.data_span_name);
