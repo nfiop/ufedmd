@@ -320,6 +320,9 @@ static uint64_t codec_hash(const void *item, uint64_t seed0, uint64_t seed1)
 static void codec_destroy(void *item)
 {
 	pipeline_codec_t *codec = item;
+
+	if (codec->deinit)
+		codec->deinit(codec);
 	free(codec->name);
 	free(codec->type);
 }
@@ -1923,7 +1926,7 @@ void destroy_nand_pipeline_scheme(struct nand_pipeline_scheme *scheme)
 	size_t pipelines_count = hashmap_count(scheme->pipelines);
 	hashmap_free(scheme->partitions);
 	hashmap_free(scheme->pipelines);
-	destroy_pipelines(scheme, pipelines_count);
+	destroy_pipelines(scheme, pipelines_count + 1);
 	hashmap_free(scheme->codecs);
 	free(scheme->demux.arr);
 }
@@ -1988,7 +1991,7 @@ free_partitions:
 	hashmap_free(scheme->partitions);
 free_pipelines:
 	hashmap_free(scheme->pipelines);
-	destroy_pipelines(scheme, pipelines_count);
+	destroy_pipelines(scheme, pipelines_count + 1);
 free_codecs:
 	hashmap_free(scheme->codecs);
 exit:
