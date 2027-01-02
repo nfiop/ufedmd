@@ -1045,13 +1045,13 @@ static ufedmd_rc_t add_pipeline_layout_parts(pipeline_t *pipeline,
 
 	ufedmd_rc_t ret;
 	bool new_span_added;
-	size_t part_idx = 0, spans_count;
+	size_t idx, part_idx = 0, spans_count;
 	struct pipeline_page_layout *new_layout;
 	pipeline_page_layout_part_t *part;
 	struct cfg_page_layout_part_obj *cfg_page_layout_part;
 	struct page_layout_span_initializer *span_initializers,
 	    *span_initializer;
-	struct pipeline_page_layout_span *span;
+	struct pipeline_page_layout_span *span, comparee;
 
 	new_layout = &pipeline->page_layout;
 	new_layout->spans = hashmap_new(
@@ -1144,6 +1144,20 @@ static ufedmd_rc_t add_pipeline_layout_parts(pipeline_t *pipeline,
 
 		part->part_idx = part_idx;
 		new_layout->parts.objs[part_idx] = part;
+	}
+
+	/* Entries of the hashmap move when more spans are added, so the
+	 * pointers we got above might be stale. All spans are in by now, so
+	 * look for them again. The parts aren't sorted yet, so they still have
+	 * the same order as in the configuration.
+	 */
+	for (idx = 0; idx < cfg_page_layout->parts_count; idx++) {
+		comparee.name =
+		    (char *)cfg_page_layout->parts[idx].span_name.str;
+		part = new_layout->parts.objs[idx];
+		part->parent_span = (struct pipeline_page_layout_span *)
+		    hashmap_get(new_layout->spans, &comparee);
+		VERIFY(part->parent_span != NULL);
 	}
 
 	/* Sort the list. It will be much easier to handle it for the whole
