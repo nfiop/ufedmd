@@ -1827,7 +1827,12 @@ static ufedmd_rc_t initialize_pipeline_selector_per_page(
 	demux->flash_pages_per_sector_stride =
 	    mtd_info->flash_pages_per_sector_cnt;
 
-	if (multiplication_u64_would_overflow(
+	/* Technically possible, for example 1 million blocks with block of 4096
+	 * pages could cause an overflow. On 32-bit systems, size_t is most
+	 * likely a 32-bit unsigned integer, and no real chip should get near
+	 * those huge numbers anyway too.
+	 */
+	if (multiplication_u32_would_overflow(
 		mtd_info->flash_pages_per_sector_cnt,
 		mtd_info->flash_sectors_cnt)) {
 		UFEDMD_RC_SET(ret, UFEDMD_RC_MULTIPLICATION_WOULD_OVERFLOW);
