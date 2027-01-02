@@ -1892,6 +1892,7 @@ static ufedmd_rc_t initialize_pipeline_selector(
 		if (is_partition_spanning_entire_mtd(mtd_info, partition)) {
 			scheme->demux._single_pipeline = partition->pipeline;
 			scheme->demux.select = single_pipeline_select;
+			scheme->demux.arr = NULL;
 			UFEDMD_RC_SET_SUCCESS(ret);
 			goto exit;
 		}
@@ -1924,6 +1925,7 @@ void destroy_nand_pipeline_scheme(struct nand_pipeline_scheme *scheme)
 	hashmap_free(scheme->pipelines);
 	destroy_pipelines(scheme, pipelines_count);
 	hashmap_free(scheme->codecs);
+	free(scheme->demux.arr);
 }
 
 ufedmd_rc_t initialize_nand_pipeline_scheme(struct nand_pipeline_scheme *scheme,
