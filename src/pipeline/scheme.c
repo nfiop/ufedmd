@@ -377,6 +377,9 @@ static ufedmd_rc_t initialize_codecs(struct nand_pipeline_scheme *scheme,
 	for (idx = 0; idx < codecs->objs_count; idx++) {
 		cfg_cur_obj = &cfg_objs[idx];
 
+		/* Don't keep pointers of the previous codec */
+		memset(&codec, 0, sizeof(codec));
+
 		codec.name = strdup((const char *)cfg_cur_obj->name.str);
 		if (!codec.name) {
 			UFEDMD_RC_SET(ret, UFEDMD_RC_MEMORY_ALLOCATION_FAILED);
@@ -393,8 +396,13 @@ static ufedmd_rc_t initialize_codecs(struct nand_pipeline_scheme *scheme,
 		ret = initialize_codec_internals(
 		    &codec, mtd_info, &cfg_cur_obj->special_params);
 		if (UFEDMD_RC_CHECK_FAILURE(ret)) {
-			free(codec.name);
-			free(codec.type);
+			/* Without a deinit callback the parameters were
+			 * already reverted, so only the private data itself
+			 * is left.
+			 */
+			if (!codec.deinit)
+				free(codec.priv);
+			codec_destroy(&codec);
 			goto free_entries;
 		}
 
