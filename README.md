@@ -54,6 +54,20 @@ are forgotten when `ufedmd` exits.
 Only one program can use the auxiliary channel at a time. If it's already in
 use, `ufedmd` prints a warning and handles only page I/O.
 
+## Tests
+
+`run-tests.sh` builds and runs the tests of the configuration parser, the
+pipelines and the codecs. They don't need the kernel module, root or any
+hardware:
+
+```sh
+./run-tests.sh        # all tests
+./run-tests.sh span   # only tests with this in their name
+```
+
+The tests are built with AddressSanitizer, so memory leaks and invalid memory
+accesses are failures too. The same tests run on GitHub for every push.
+
 ## License
 
 This project is licensed under the GNU General Public License, version 2 only (GPL-2.0-only), except where otherwise noted.

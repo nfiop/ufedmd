@@ -7,6 +7,7 @@ include (libs/jansson.cmake)
 include (libs/ufedm-dev.cmake)
 
 option(BUILD_STANDALONE "Build as standalone application" ON)
+option(BUILD_TESTS "Build the tests too" OFF)
 
 message(STATUS "C compiler: ${CMAKE_C_COMPILER}")
 message(STATUS "System: ${CMAKE_SYSTEM_NAME}")
@@ -46,6 +47,10 @@ target_include_directories(ufedmd PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
         ${JANSSON_INCLUDE_DIR}
         ${UFEDM_DEV_INCLUDE_DIR})
+
+if(BUILD_TESTS)
+    include(tests.cmake)
+endif()
 
 install(TARGETS ufedmd
     RUNTIME DESTINATION bin
